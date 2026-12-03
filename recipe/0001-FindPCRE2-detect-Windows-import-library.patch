@@ -1,0 +1,37 @@
+--- a/cmake/FindPCRE2.cmake
++++ b/cmake/FindPCRE2.cmake
+@@ -106,9 +106,33 @@
+ 	  set(_PCRE2_LIB_TYPE SHARED)
+   endif()
+ 
++  # On Windows, a .lib can be the import library of pcre2-8.dll
++  if (WIN32 AND "${_PCRE2_LIB_TYPE}" STREQUAL "STATIC")
++    get_filename_component(_PCRE2_LIB_DIR "${PCRE2_LIBRARY}" DIRECTORY)
++    find_file(PCRE2_DLL
++      NAMES pcre2-8.dll
++      HINTS "${_PCRE2_LIB_DIR}/../bin"
++      NO_DEFAULT_PATH
++    )
++    mark_as_advanced(PCRE2_DLL)
++    if (PCRE2_DLL)
++      set(_PCRE2_LIB_TYPE SHARED)
++    endif()
++    unset(_PCRE2_LIB_DIR)
++  endif()
++
+   add_library(Pcre2::Pcre2 ${_PCRE2_LIB_TYPE} IMPORTED)
++  if (WIN32 AND PCRE2_DLL)
++    set_target_properties(Pcre2::Pcre2 PROPERTIES
++      IMPORTED_LOCATION "${PCRE2_DLL}"
++      IMPORTED_IMPLIB "${PCRE2_LIBRARY}"
++    )
++  else()
++    set_target_properties(Pcre2::Pcre2 PROPERTIES
++      IMPORTED_LOCATION "${PCRE2_LIBRARY}"
++    )
++  endif()
+   set_target_properties(Pcre2::Pcre2 PROPERTIES
+-    IMPORTED_LOCATION "${PCRE2_LIBRARY}"
+     INTERFACE_COMPILE_OPTIONS "${PC_PCRE2_CFLAGS_OTHER}"
+     INTERFACE_INCLUDE_DIRECTORIES "${PCRE2_INCLUDE_DIR}"
+   )
