@@ -7,6 +7,7 @@ cmake ${CMAKE_ARGS} \
     -DCMAKE_INSTALL_LIBDIR=$PREFIX/lib \
     -DENABLE_DATA_MYSQL=OFF \
     -DENABLE_DATA_ODBC=OFF \
+    -DPOCO_UNBUNDLED=ON \
     -GNinja ..
 
 ninja
