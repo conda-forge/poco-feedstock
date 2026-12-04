@@ -8,9 +8,12 @@ package:
 source:
   url: https://pocoproject.org/releases/{{ name }}-{{ version }}/{{ name }}-{{ version }}-all.tar.gz
   sha256: efdfbc8ce78a67c6c713c533bd6f95bff4b2ce1507bab4e53a86c60160bcdc54
+  patches:
+    # FindPCRE2 reads pcre2-8.lib as static; on Windows it is the import library of pcre2-8.dll
+    - 0001-FindPCRE2-detect-Windows-import-library.patch
 
 build:
-  number: 0
+  number: 1
   # poco is quite bad at ABI stability: https://abi-laboratory.pro/index.php?view=timeline&l=poco
   run_exports:
     - {{ pin_subpackage("poco", max_pin="x.x.x") }}
@@ -25,12 +28,22 @@ requirements:
   host:
     - openssl
     - unixodbc  # [not win]
+    # POCO_UNBUNDLED links these instead of Poco's bundled copies; each has run_exports
+    - expat
+    - zlib
+    - pcre2
+    - libutf8proc
+    - libsqlite
   run:
     - openssl
     - unixodbc  # [not win]
 
 test:
+  requires:
+    - binutils  # [linux]
   commands:
+    # libPocoXML links the shared libexpat and defines no expat symbols of its own
+    - "! nm -D --defined-only ${PREFIX}/lib/libPocoXML${SHLIB_EXT} | grep -q XML_ParserCreate"  # [linux]
     - test -f ${PREFIX}/lib/libPocoNet${SHLIB_EXT}  # [unix]
     - test ! -f ${PREFIX}/lib/libPocoNet.a  # [unix]
     - if not exist %LIBRARY_BIN%\PocoNet%SHLIB_EXT% exit 1  # [win]

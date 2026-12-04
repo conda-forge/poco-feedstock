@@ -1,3 +1,5 @@
+DOCKER_PLATFORM:
+- linux/aarch64
 c_compiler:
 - gcc
 c_compiler_version:
@@ -16,12 +18,22 @@ cxx_compiler_version:
 - '15'
 docker_image:
 - quay.io/condaforge/linux-anvil-aarch64:alma10
+expat:
+- '2'
+libsqlite:
+- '3'
+libutf8proc:
+- '2.12'
 openssl:
 - '3.5'
+pcre2:
+- '10.47'
 poco:
-- 1.15.3
+- 1.15.4
 target_platform:
 - linux-aarch64
 zip_keys:
 - - c_compiler_version
   - cxx_compiler_version
+zlib:
+- '1'
